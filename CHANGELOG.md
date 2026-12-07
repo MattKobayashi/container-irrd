@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.6](https://github.com/MattKobayashi/container-irrd/compare/v1.5.5...v1.5.6) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** update dependency filelock to v4.3.0 [security] ([#391](https://github.com/MattKobayashi/container-irrd/issues/391)) ([e2d0aee](https://github.com/MattKobayashi/container-irrd/commit/e2d0aee371f8024b84c14a5926fb9e6dbe143bb3))
+
 ## [1.5.5](https://github.com/MattKobayashi/container-irrd/compare/v1.5.4...v1.5.5) (2026-11-22)
 
 
