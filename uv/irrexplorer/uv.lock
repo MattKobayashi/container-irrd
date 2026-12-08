@@ -180,7 +180,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "poetry", specifier = "==2.5.2" },
+    { name = "poetry", specifier = "==2.5.3" },
     { name = "python-dotenv", specifier = "==1.2.4" },
 ]
 
@@ -523,7 +523,7 @@ wheels = [
 
 [[package]]
 name = "poetry"
-version = "2.5.2"
+version = "2.5.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "build" },
@@ -548,9 +548,9 @@ dependencies = [
     { name = "virtualenv" },
     { name = "xattr", marker = "sys_platform == 'darwin'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9b/42/8da80ea396ffc83f2d1d3f05ce71e5eb79847c15314267aba59c0391054b/poetry-2.5.2.tar.gz", hash = "sha256:131d6a565f809436918a5aafed34e7013038fc73b4f7b64640dc278f14adc4ea", size = 3324724, upload-time = "2026-11-21T09:37:35.116Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/26/3e/f559134c8945bf22593ef76947faab4c279c51024a6f52a4ac98dd504c5f/poetry-2.5.3.tar.gz", hash = "sha256:8c8d5c7031bc1953d04b310152e72ad3ee2dae17bcc979a16dae4aecf38f2ee9", size = 3326029, upload-time = "2026-12-08T16:26:50.057Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f0/e7/acb48974459ae5614ba35d7a6145ab7c8ccb273dbbf3bc9109722b1842bb/poetry-2.5.2-py3-none-any.whl", hash = "sha256:fa8f10da214f180c11a55e0a468d4ca9d05d984c14de4d5c53e404fe4eec8215", size = 307823, upload-time = "2026-11-21T09:37:33.299Z" },
+    { url = "https://files.pythonhosted.org/packages/10/bc/94eae610f8af4da2565e4b81b71adcd64e24054ee8b4376726290db7c11c/poetry-2.5.3-py3-none-any.whl", hash = "sha256:63ef7b008e6a2372c5c1747bf3d5247df2320005dbefaa3c3fc82669e63ba497", size = 307869, upload-time = "2026-12-08T16:26:48.617Z" },
 ]
 
 [[package]]
