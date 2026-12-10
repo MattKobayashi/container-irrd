@@ -3,9 +3,8 @@ import stat
 import subprocess
 from pathlib import Path
 
-from dotenv import set_key
-
 from conftest import REPO_ROOT
+from dotenv import set_key
 
 
 def _write_executable(path: Path, content: str) -> None:
@@ -135,7 +134,7 @@ printf 'ARGS=%s\\nDATABASE_URL=%s\\n' "$*" "$DATABASE_URL" > "{capture_file}"
     )
     assert res.returncode == 0, res.stderr
     captured = capture_file.read_text(encoding="utf-8")
-    assert f"--port 8081 --workers 2" in captured
+    assert "--port 8081 --workers 2" in captured
     assert "DATABASE_URL=postgresql://user:p@ss word$1@db/irrexplorer" in captured
 
 

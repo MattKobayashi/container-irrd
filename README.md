@@ -13,11 +13,15 @@ Create appropriate configuration files and mount them into the container as show
 - `irrd.piddir`: `/opt/irrd`
 - `irrd.user`: `irrd`
 - `irrd.group`: `irrd`
+- `irrd.server.http.url`: `"https://irrd.example.net"`
 
 ### Required `irrexplorer.yaml` values
 
 - `irrexplorer.database_url`: `"postgresql://irrexplorer:irrexplorer@irrd_postgres/irrexplorer"`
-- `irrexplorer.irrd_endpoint`: `"https://irrd.example.net/graphql/"`
+- `irrexplorer.import_data_cron`: `"*/15 * * * *"`
+- `irrexplorer.admin_database`: `irrd`
+- `irrexplorer.admin_user`: `irrd`
+- `irrexplorer.admin_password`: `irrd`
 
 ## Running
 
@@ -37,3 +41,5 @@ docker run \
 - Review the prerequisites for irrd [here](https://irrd.readthedocs.io/en/stable/admins/deployment/#requirements).
 
 - Omit the `log.logfile_path` setting from your configuration file. This will log the daemon's output to `stdout`, allowing you to view logs with the `docker logs` command.
+
+- IRR Explorer's `IRRD_ENDPOINT` is automatically derived from `irrd.server.http.url` (and `irrd.server.http.port` for HTTP) in `irrd.yaml`.

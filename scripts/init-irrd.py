@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Script to initialize the IRRd database."""
 
-import time
 import sys
+import time
+
 import psycopg2
 import psycopg2.extensions
 import psycopg2.sql
@@ -55,7 +56,7 @@ def execute_sql_command(db_dsn, db_sql_command, max_retries=10, retry_interval=5
             return True
 
     # Max retries reached
-    print("Error: Database connection could not be established " "after multiple retries.")
+    print("Error: Database connection could not be established after multiple retries.")
     return False
 
 
