@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Script to initialize the IRR Explorer database."""
 
-import time
 import sys
+import time
 from pathlib import Path
 from urllib.parse import urlparse, urlunparse
+
 import psycopg2
 import psycopg2.extensions
 import psycopg2.sql
@@ -104,16 +105,19 @@ def resolve_irrd_endpoint(conf, irrd_config_path):
         irrd_endpoint = irrd_endpoint.strip() or None
 
     irrd_url, irrd_port = get_irrd_http_config(irrd_config_path)
-    parsed_irrd = None
-    irrd_hostname = None
-    if irrd_url:
-        parsed_irrd = urlparse(irrd_url if "://" in irrd_url else f"http://{irrd_url}")
-        irrd_hostname = parsed_irrd.hostname
+    parsed_irrd = (
+        urlparse(irrd_url if "://" in irrd_url else f"http://{irrd_url}")
+        if irrd_url
+        else None
+    )
+    irrd_hostname = parsed_irrd.hostname if parsed_irrd is not None else None
 
     if irrd_endpoint:
-        if not irrd_hostname:
+        if parsed_irrd is None or not irrd_hostname:
             return irrd_endpoint
-        parsed_ep = urlparse(irrd_endpoint if "://" in irrd_endpoint else f"http://{irrd_endpoint}")
+        parsed_ep = urlparse(
+            irrd_endpoint if "://" in irrd_endpoint else f"http://{irrd_endpoint}"
+        )
         port = parsed_ep.port if parsed_ep.port is not None else parsed_irrd.port
         new_netloc = _format_netloc(
             irrd_hostname,
@@ -123,7 +127,7 @@ def resolve_irrd_endpoint(conf, irrd_config_path):
         )
         return urlunparse(parsed_ep._replace(netloc=new_netloc))
 
-    if irrd_hostname:
+    if parsed_irrd is not None and irrd_hostname:
         scheme = parsed_irrd.scheme or "http"
         port = parsed_irrd.port
         if port is None and irrd_port is not None and scheme == "http":
@@ -175,7 +179,9 @@ def main(
         user = dsn["user"]
         password = dsn["password"]
     except (TypeError, KeyError) as exc:
-        print(f"Error: Missing or invalid IRR Explorer configuration key ({exc}) at {config_path}.")
+        print(
+            f"Error: Missing or invalid IRR Explorer configuration key ({exc}) at {config_path}."
+        )
         return 1
 
     # Create the database first
@@ -202,7 +208,9 @@ GRANT ALL ON SCHEMA public TO {user};
     env_file = Path(env_path)
     env_file.touch(mode=0o600, exist_ok=True)
     set_key(dotenv_path=env_file, key_to_set="DATABASE_URL", value_to_set=database_url)
-    set_key(dotenv_path=env_file, key_to_set="IRRD_ENDPOINT", value_to_set=irrd_endpoint)
+    set_key(
+        dotenv_path=env_file, key_to_set="IRRD_ENDPOINT", value_to_set=irrd_endpoint
+    )
     set_key(
         dotenv_path=env_file,
         key_to_set="HTTP_PORT",
@@ -213,7 +221,11 @@ GRANT ALL ON SCHEMA public TO {user};
         key_to_set="HTTP_WORKERS",
         value_to_set=str(conf.get("http_workers", 4)),
     )
-    set_key(dotenv_path=env_file, key_to_set="DEBUG", value_to_set=str(conf.get("debug", "False")))
+    set_key(
+        dotenv_path=env_file,
+        key_to_set="DEBUG",
+        value_to_set=str(conf.get("debug", "False")),
+    )
     set_key(
         dotenv_path=env_file,
         key_to_set="BGP_SOURCE",
@@ -228,42 +240,48 @@ GRANT ALL ON SCHEMA public TO {user};
         dotenv_path=env_file,
         key_to_set="RIRSTATS_URL_AFRINIC",
         value_to_set=conf.get(
-            "rirstats_url_afrinic", "https://ftp.afrinic.net/pub/stats/afrinic/delegated-afrinic-latest"
+            "rirstats_url_afrinic",
+            "https://ftp.afrinic.net/pub/stats/afrinic/delegated-afrinic-latest",
         ),
     )
     set_key(
         dotenv_path=env_file,
         key_to_set="RIRSTATS_URL_APNIC",
         value_to_set=conf.get(
-            "rirstats_url_apnic", "https://ftp.apnic.net/stats/apnic/delegated-apnic-latest"
+            "rirstats_url_apnic",
+            "https://ftp.apnic.net/stats/apnic/delegated-apnic-latest",
         ),
     )
     set_key(
         dotenv_path=env_file,
         key_to_set="RIRSTATS_URL_ARIN",
         value_to_set=conf.get(
-            "rirstats_url_arin", "https://ftp.arin.net/pub/stats/arin/delegated-arin-extended-latest"
+            "rirstats_url_arin",
+            "https://ftp.arin.net/pub/stats/arin/delegated-arin-extended-latest",
         ),
     )
     set_key(
         dotenv_path=env_file,
         key_to_set="RIRSTATS_URL_LACNIC",
         value_to_set=conf.get(
-            "rirstats_url_lacnic", "https://ftp.lacnic.net/pub/stats/lacnic/delegated-lacnic-latest"
+            "rirstats_url_lacnic",
+            "https://ftp.lacnic.net/pub/stats/lacnic/delegated-lacnic-latest",
         ),
     )
     set_key(
         dotenv_path=env_file,
         key_to_set="RIRSTATS_URL_RIPE",
         value_to_set=conf.get(
-            "rirstats_url_ripe", "https://ftp.ripe.net/ripe/stats/delegated-ripencc-latest"
+            "rirstats_url_ripe",
+            "https://ftp.ripe.net/ripe/stats/delegated-ripencc-latest",
         ),
     )
     set_key(
         dotenv_path=env_file,
         key_to_set="REGISTROBR_URL",
         value_to_set=conf.get(
-            "registrobr_url", "https://ftp.registro.br/pub/numeracao/origin/nicbr-asn-blk-latest.txt"
+            "registrobr_url",
+            "https://ftp.registro.br/pub/numeracao/origin/nicbr-asn-blk-latest.txt",
         ),
     )
     set_key(
