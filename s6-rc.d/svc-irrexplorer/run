@@ -1,4 +1,9 @@
 #!/usr/bin/env sh
-cd /opt/irrexplorer/ \
-&& export $(cat .env | xargs) \
-&& su irrexplorer --preserve-environment --command "/opt/irrexplorer/.venv/bin/poetry run uvicorn irrexplorer.app:app --host 0.0.0.0 --port $HTTP_PORT --workers $HTTP_WORKERS --log-level info"
+set -eu
+IRREXPLORER_DIR="${IRREXPLORER_DIR:-/opt/irrexplorer}"
+cd "${IRREXPLORER_DIR}"
+set -a
+# shellcheck source=/dev/null
+. ./.env
+set +a
+exec su irrexplorer --preserve-environment --command "${IRREXPLORER_DIR}/.venv/bin/poetry run uvicorn irrexplorer.app:app --host 0.0.0.0 --port ${HTTP_PORT} --workers ${HTTP_WORKERS} --log-level info"

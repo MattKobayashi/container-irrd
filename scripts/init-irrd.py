@@ -59,33 +59,47 @@ def execute_sql_command(db_dsn, db_sql_command, max_retries=10, retry_interval=5
     return False
 
 
-try:
-    with open("/opt/irrd/irrd.yaml", "r", encoding="utf-8") as yaml_conf:
-        irrd_conf = yaml.safe_load(yaml_conf)
-except FileNotFoundError:
-    print("Error: Could not find the configuration file at /opt/irrd/irrd.yaml.")
-    sys.exit(1)
+def main(config_path="/opt/irrd/irrd.yaml"):
+    try:
+        with open(config_path, "r", encoding="utf-8") as yaml_conf:
+            irrd_conf = yaml.safe_load(yaml_conf)
+    except FileNotFoundError:
+        print(f"Error: Could not find the configuration file at {config_path}.")
+        return 1
 
-dsn = psycopg2.extensions.parse_dsn(irrd_conf["irrd"]["database_url"])
-admin_database = dsn["dbname"]
-admin_user = dsn["user"]
-admin_password = dsn["password"]
+    try:
+        database_url = irrd_conf["irrd"]["database_url"]
+        dsn = psycopg2.extensions.parse_dsn(database_url)
+        admin_database = dsn["dbname"]
+        admin_user = dsn["user"]
+        admin_password = dsn["password"]
+    except (TypeError, KeyError) as exc:
+        print(f"Error: Missing or invalid IRRd database configuration ({exc}).")
+        return 1
 
-# Create the database first
-sql_command = psycopg2.sql.SQL("""
+    # Create the database first
+    sql_command = psycopg2.sql.SQL("""
 CREATE DATABASE {database};
 """).format(database=psycopg2.sql.Identifier(admin_database))
-execute_sql_command(dsn, sql_command)
+    if not execute_sql_command(dsn, sql_command):
+        return 1
 
-# Do the rest
-sql_command = psycopg2.sql.SQL("""
+    # Do the rest
+    sql_command = psycopg2.sql.SQL("""
 CREATE ROLE {user} WITH LOGIN ENCRYPTED PASSWORD {password};
 GRANT ALL PRIVILEGES ON DATABASE {database} TO {user};
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 GRANT ALL ON SCHEMA public TO {user};
 """).format(
-    user=psycopg2.sql.Identifier(admin_user),
-    password=psycopg2.sql.Literal(admin_password),
-    database=psycopg2.sql.Identifier(admin_database),
-)
-execute_sql_command(dsn, sql_command)
+        user=psycopg2.sql.Identifier(admin_user),
+        password=psycopg2.sql.Literal(admin_password),
+        database=psycopg2.sql.Identifier(admin_database),
+    )
+    if not execute_sql_command(dsn, sql_command):
+        return 1
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

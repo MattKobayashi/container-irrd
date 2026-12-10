@@ -8,6 +8,45 @@ jobs:
       app-container-name: irrd
       test-container-name: connection_test
       test-directory: tests
+  unit-test:
+    name: Unit Tests
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+      - name: Run Python and shell unit tests
+        run: |
+          uv run --no-project --python 3.14 \
+            --with pytest \
+            --with pyyaml \
+            --with python-dotenv \
+            --with psycopg2-binary \
+            pytest -v tests/unit
+      - name: Run shellcheck
+        run: |
+          shellcheck tests/*.sh scripts/*.sh s6-rc.d/svc-*/run s6-rc.d/svc-*/finish
+  lifecycle-test:
+    name: Lifecycle Tests
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Set up Docker
+        uses: docker/setup-docker-action@7ec28a010822b4626af4874f9448a4b05ac6f3e5 # v5.6.0
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Set up Docker Compose
+        uses: docker/setup-compose-action@54042514f505b273907334ae2b9cdbb9a0213c1a # v2.4.0
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run lifecycle and idempotency tests
+        run: ./tests/test-lifecycle.sh
 name: Test
 on:
   pull_request:
