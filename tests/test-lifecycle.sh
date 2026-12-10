@@ -32,8 +32,11 @@ docker compose -f "${COMPOSE_FILE}" exec -T irrd sh -eu -c '
   test "${cron_mode}" = "600"
 
   /usr/local/bin/supercronic -test /opt/irrexplorer/cron/import-data
-  su irrexplorer -c "cd /opt/irrexplorer && /opt/irrexplorer/.venv/bin/poetry run python3 -c \"import irrexplorer.settings; assert irrexplorer.settings.IRRD_ENDPOINT == 'http://irrd:8080/graphql/', irrexplorer.settings.IRRD_ENDPOINT\""
 '
+
+docker compose -f "${COMPOSE_FILE}" exec -T --user irrexplorer --workdir /opt/irrexplorer irrd \
+  /opt/irrexplorer/.venv/bin/poetry run python3 -c \
+  'import irrexplorer.settings; ep = irrexplorer.settings.config("IRRD_ENDPOINT"); assert ep == "http://irrd:8080/graphql/", ep'
 
 echo "Restarting irrd container against existing PostgreSQL and Redis volumes..."
 docker compose -f "${COMPOSE_FILE}" restart irrd
