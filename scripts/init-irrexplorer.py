@@ -64,12 +64,9 @@ def execute_sql_command(db_dsn, sql_cmd, max_retries=10, retry_interval=5):
 
 
 def get_irrd_http_config(irrd_config_path):
-    """Reads server.http.url and server.http.port from irrd.yaml if available."""
-    try:
-        with open(irrd_config_path, "r", encoding="utf-8") as yaml_conf:
-            irrd_conf = yaml.safe_load(yaml_conf)
-    except (FileNotFoundError, PermissionError, OSError):
-        return None, None
+    """Reads server.http.url and server.http.port from irrd.yaml."""
+    with open(irrd_config_path, "r", encoding="utf-8") as yaml_conf:
+        irrd_conf = yaml.safe_load(yaml_conf)
 
     if not isinstance(irrd_conf, dict):
         return None, None
@@ -98,56 +95,35 @@ def _format_netloc(hostname, port=None, username=None, password=None):
     return host_part
 
 
-def resolve_irrd_endpoint(conf, irrd_config_path):
-    """Resolves IRRD_ENDPOINT using the hostname from IRRd's server.http.url."""
-    irrd_endpoint = conf.get("irrd_endpoint")
-    if isinstance(irrd_endpoint, str):
-        irrd_endpoint = irrd_endpoint.strip() or None
-
+def resolve_irrd_endpoint(irrd_config_path):
+    """Derives IRRD_ENDPOINT from IRRd's server.http.url (and server.http.port)."""
     irrd_url, irrd_port = get_irrd_http_config(irrd_config_path)
-    parsed_irrd = (
-        urlparse(irrd_url if "://" in irrd_url else f"http://{irrd_url}")
-        if irrd_url
-        else None
+    if not irrd_url:
+        raise ValueError("Missing or invalid 'irrd.server.http.url'")
+
+    parsed_irrd = urlparse(irrd_url if "://" in irrd_url else f"http://{irrd_url}")
+    irrd_hostname = parsed_irrd.hostname
+    if not irrd_hostname:
+        raise ValueError("Missing hostname in 'irrd.server.http.url'")
+
+    scheme = parsed_irrd.scheme or "http"
+    port = parsed_irrd.port
+    if port is None and irrd_port is not None and scheme == "http":
+        try:
+            parsed_port = int(irrd_port)
+        except (TypeError, ValueError):
+            parsed_port = None
+        if parsed_port is not None and parsed_port != 80:
+            port = parsed_port
+    netloc = _format_netloc(
+        irrd_hostname,
+        port=port,
+        username=parsed_irrd.username,
+        password=parsed_irrd.password,
     )
-    irrd_hostname = parsed_irrd.hostname if parsed_irrd is not None else None
-
-    if irrd_endpoint:
-        if parsed_irrd is None or not irrd_hostname:
-            return irrd_endpoint
-        parsed_ep = urlparse(
-            irrd_endpoint if "://" in irrd_endpoint else f"http://{irrd_endpoint}"
-        )
-        port = parsed_ep.port if parsed_ep.port is not None else parsed_irrd.port
-        new_netloc = _format_netloc(
-            irrd_hostname,
-            port=port,
-            username=parsed_ep.username,
-            password=parsed_ep.password,
-        )
-        return urlunparse(parsed_ep._replace(netloc=new_netloc))
-
-    if parsed_irrd is not None and irrd_hostname:
-        scheme = parsed_irrd.scheme or "http"
-        port = parsed_irrd.port
-        if port is None and irrd_port is not None and scheme == "http":
-            try:
-                parsed_port = int(irrd_port)
-            except (TypeError, ValueError):
-                parsed_port = None
-            if parsed_port is not None and parsed_port != 80:
-                port = parsed_port
-        netloc = _format_netloc(
-            irrd_hostname,
-            port=port,
-            username=parsed_irrd.username,
-            password=parsed_irrd.password,
-        )
-        base_path = parsed_irrd.path.rstrip("/")
-        path = f"{base_path}/graphql/"
-        return urlunparse((scheme, netloc, path, "", "", ""))
-
-    raise KeyError("irrd_endpoint")
+    base_path = parsed_irrd.path.rstrip("/")
+    path = f"{base_path}/graphql/"
+    return urlunparse((scheme, netloc, path, "", "", ""))
 
 
 def main(
@@ -164,9 +140,17 @@ def main(
         return 1
 
     try:
+        irrd_endpoint = resolve_irrd_endpoint(irrd_config_path)
+    except FileNotFoundError:
+        print(f"Error: Could not find the IRRd configuration file at {irrd_config_path}.")
+        return 1
+    except (OSError, ValueError) as exc:
+        print(f"Error: {exc} at {irrd_config_path}.")
+        return 1
+
+    try:
         conf = irrexplorer_conf["irrexplorer"]
         database_url = conf["database_url"]
-        irrd_endpoint = resolve_irrd_endpoint(conf, irrd_config_path)
         import_data_cron = conf["import_data_cron"]
         dsn = psycopg2.extensions.parse_dsn(database_url)
         admin_dsn = {
