@@ -29,16 +29,13 @@ services:
       - irrd
     platform: linux/amd64
     ports:
-      - mode: host
-        protocol: tcp
+      - protocol: tcp
         published: 43
         target: 43
-      - mode: host
-        protocol: tcp
+      - protocol: tcp
         published: 8000
         target: 8000
-      - mode: host
-        protocol: tcp
+      - protocol: tcp
         published: 8080
         target: 8080
     restart: unless-stopped
