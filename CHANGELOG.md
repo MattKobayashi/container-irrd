@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.8](https://github.com/MattKobayashi/container-irrd/compare/v1.5.7...v1.5.8) (2026-12-10)
+
+
+### Bug Fixes
+
+* **irrexplorer:** use hostname from irrd server.http.url for IRRD_ENDPOINT ([#405](https://github.com/MattKobayashi/container-irrd/issues/405)) ([42f4146](https://github.com/MattKobayashi/container-irrd/commit/42f41463c2f8aef38584ed0b56a1ee97f2ffe85d))
+
 ## [1.5.7](https://github.com/MattKobayashi/container-irrd/compare/v1.5.6...v1.5.7) (2026-12-09)
 
 
