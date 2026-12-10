@@ -33,11 +33,12 @@ RUN apt-get update \
     && apt-get --no-install-recommends --yes install \
     build-essential \
     ca-certificates \
-    curl
+    curl \
+    git
 
 # Node.js and NPM
 # renovate: datasource=github-releases packageName=nodejs/node
-ARG NODE_VERSION="v20.20.2" \
+ARG NODE_VERSION="v22.22.0" \
     NODE_PLATFORM=linux-x64
 RUN curl -O https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-${NODE_PLATFORM}.tar.gz \
     && curl -O https://nodejs.org/dist/${NODE_VERSION}/SHASUMS256.txt \
@@ -48,10 +49,15 @@ RUN curl -O https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-${NODE_
 
 # IRR Explorer
 WORKDIR /opt/irrexplorer
-ARG IRRE_SHA1SUM=6448431c685ff056b293ddd732741468917e0013
-ADD https://github.com/NLNOG/irrexplorer/archive/7d9d64c0d79a87d1f60a8fd03178a7d0afc4c9a2.tar.gz /tmp/irrexplorer.tar.gz
-RUN echo "${IRRE_SHA1SUM}  /tmp/irrexplorer.tar.gz" | sha1sum -c - \
-    && tar -xz --strip-components=1 --file="/tmp/irrexplorer.tar.gz"
+# Use --no-cache-filter irrexplorer to refresh the upstream default branch.
+# Verify Git object checksums before exporting the source without .git metadata.
+RUN tmpdir="$(mktemp -d)" \
+    && git clone --depth 1 https://github.com/NLNOG/irrexplorer.git "$tmpdir/repo" \
+    && git -C "$tmpdir/repo" fsck --full --strict \
+    && git -C "$tmpdir/repo" log -1 --format='IRR Explorer commit: %H' \
+    && git -C "$tmpdir/repo" archive --format=tar --output="$tmpdir/source.tar" HEAD \
+    && tar -xf "$tmpdir/source.tar" \
+    && rm -rf "$tmpdir"
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv/irrexplorer/uv.lock,target=uv.lock \
     --mount=type=bind,source=uv/irrexplorer/pyproject.toml,target=pyproject.toml \
@@ -68,8 +74,8 @@ RUN apt-get update \
     curl
 
 # Node.js and NPM
-# renovate: datasource=github-releases packageName=nodejs/node
-ARG NODE_VERSION="v20.20.2" \
+# renovate: datasource=github-tags packageName=nodejs/node
+ARG NODE_VERSION="v22.22.0" \
     NODE_PLATFORM=linux-x64
 RUN curl -O https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-${NODE_PLATFORM}.tar.gz \
     && curl -O https://nodejs.org/dist/${NODE_VERSION}/SHASUMS256.txt \
@@ -89,7 +95,7 @@ RUN apt-get update \
     xz-utils
 
 # s6-overlay
-# renovate: datasource=github-releases packageName=just-containers/s6-overlay versioning=loose
+# renovate: datasource=github-tags packageName=just-containers/s6-overlay versioning=loose
 ARG S6_OVERLAY_VERSION="v3.2.3.2"
 WORKDIR /tmp
 ADD https://github.com/just-containers/s6-overlay/releases/download/${S6_OVERLAY_VERSION}/s6-overlay-noarch.tar.xz /tmp
@@ -113,7 +119,7 @@ RUN apt-get update \
     jq
 
 # Supercronic
-# renovate: datasource=github-releases packageName=aptible/supercronic
+# renovate: datasource=github-tags packageName=aptible/supercronic
 ARG SUPERCRONIC_VERSION="v0.2.52"
 ARG SUPERCRONIC="supercronic-linux-amd64"
 ARG SUPERCRONIC_URL=https://github.com/aptible/supercronic/releases/download/${SUPERCRONIC_VERSION}/${SUPERCRONIC}
