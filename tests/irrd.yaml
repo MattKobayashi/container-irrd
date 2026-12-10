@@ -1,3 +1,4 @@
+---
 irrd:
   database_url: "postgresql://irrd:irrd@irrd_postgres/irrd"
   redis_url: "redis://irrd_redis"
