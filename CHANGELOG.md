@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/MattKobayashi/container-irrd/compare/v1.6.0...v1.6.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **s6:** move startup bundle to user-bundles.d ([#410](https://github.com/MattKobayashi/container-irrd/issues/410)) ([b85a37c](https://github.com/MattKobayashi/container-irrd/commit/b85a37c2a50ab93dff2811cc0490ae66502a6bea))
+
 ## [1.6.0](https://github.com/MattKobayashi/container-irrd/compare/v1.5.8...v1.6.0) (2026-12-10)
 
 
