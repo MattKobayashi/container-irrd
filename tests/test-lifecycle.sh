@@ -18,7 +18,7 @@ docker compose -f "${COMPOSE_FILE}" up \
 echo "Verifying s6 services, file permissions, and supercronic config inside irrd container..."
 docker compose -f "${COMPOSE_FILE}" exec -T irrd sh -eu -c '
   for svc in svc-irrd svc-irrexplorer svc-supercronic; do
-    status=$(s6-svstat "/run/service/${svc}")
+    status=$(/command/s6-svstat "/run/service/${svc}")
     echo "${svc}: ${status}"
     case "${status}" in
       up\ *) ;;
@@ -44,7 +44,7 @@ docker compose -f "${COMPOSE_FILE}" run --rm connection_test
 echo "Verifying s6 services remain up after restart..."
 docker compose -f "${COMPOSE_FILE}" exec -T irrd sh -eu -c '
   for svc in svc-irrd svc-irrexplorer svc-supercronic; do
-    status=$(s6-svstat "/run/service/${svc}")
+    status=$(/command/s6-svstat "/run/service/${svc}")
     echo "${svc} (post-restart): ${status}"
     case "${status}" in
       up\ *) ;;
