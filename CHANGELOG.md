@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.6.0](https://github.com/MattKobayashi/container-irrd/compare/v1.5.8...v1.6.0) (2026-12-10)
+
+
+### Bug Fixes
+
+* **irrexplorer:** fetch and verify latest upstream source ([#407](https://github.com/MattKobayashi/container-irrd/issues/407)) ([df19f77](https://github.com/MattKobayashi/container-irrd/commit/df19f7710d6118809b280c304ac5bd999f621c8b))
+
+
+### Miscellaneous Chores
+
+* release 1.6.0 ([8d5fdbb](https://github.com/MattKobayashi/container-irrd/commit/8d5fdbb4004f01c554c4b2d6403473d434d9217d))
+
 ## [1.5.8](https://github.com/MattKobayashi/container-irrd/compare/v1.5.7...v1.5.8) (2026-12-10)
 
 
