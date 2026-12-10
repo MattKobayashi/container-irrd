@@ -79,6 +79,7 @@ def test_main_missing_config_returns_1(tmp_path, init_irrexplorer):
             config_path=str(tmp_path / "missing.yaml"),
             env_path=str(tmp_path / ".env"),
             cron_file_path=str(tmp_path / "cron" / "import-data"),
+            irrd_config_path=str(tmp_path / "missing-irrd.yaml"),
         )
         == 1
     )
@@ -107,6 +108,7 @@ def test_main_missing_required_keys_returns_1(tmp_path, init_irrexplorer, missin
             config_path=str(cfg),
             env_path=str(tmp_path / ".env"),
             cron_file_path=str(tmp_path / "cron" / "import-data"),
+            irrd_config_path=str(tmp_path / "missing-irrd.yaml"),
         )
         == 1
     )
@@ -135,6 +137,7 @@ def test_main_fails_when_sql_fails(tmp_path, monkeypatch, init_irrexplorer, resu
             config_path=str(cfg),
             env_path=str(env_file),
             cron_file_path=str(cron_file),
+            irrd_config_path=str(tmp_path / "missing-irrd.yaml"),
         )
         == 1
     )
@@ -170,6 +173,7 @@ def test_main_writes_defaults_env_and_cron(tmp_path, monkeypatch, init_irrexplor
             config_path=str(cfg),
             env_path=str(env_file),
             cron_file_path=str(cron_file),
+            irrd_config_path=str(tmp_path / "missing-irrd.yaml"),
         )
         == 0
     )
@@ -253,6 +257,7 @@ def test_main_writes_custom_overrides_including_bool_debug(tmp_path, monkeypatch
             config_path=str(cfg),
             env_path=str(env_file),
             cron_file_path=str(cron_file),
+            irrd_config_path=str(tmp_path / "missing-irrd.yaml"),
         )
         == 0
     )
@@ -275,4 +280,114 @@ def test_main_writes_custom_overrides_including_bool_debug(tmp_path, monkeypatch
     assert env_values["MINIMUM_PREFIX_SIZE_IPV6"] == "32"
     assert cron_file.read_text(encoding="utf-8") == (
         "0 * * * * /opt/irrexplorer/.venv/bin/poetry run import-data\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("irrexplorer_endpoint", "irrd_http_yaml", "expected"),
+    [
+        (
+            "http://localhost:8080/graphql/",
+            'url: "http://irrd"\n      port: 8080',
+            "http://irrd:8080/graphql/",
+        ),
+        (
+            "https://localhost/graphql/",
+            'url: "https://irrd.example.net"\n      port: 8080',
+            "https://irrd.example.net/graphql/",
+        ),
+        (
+            "http://localhost:8080/graphql/",
+            'url: "http://[::1]"\n      port: 8080',
+            "http://[::1]:8080/graphql/",
+        ),
+        (
+            None,
+            'url: "http://irrd"\n      port: 8080',
+            "http://irrd:8080/graphql/",
+        ),
+        (
+            None,
+            'url: "https://irrd.example.net"\n      port: 8080',
+            "https://irrd.example.net/graphql/",
+        ),
+        (
+            None,
+            'url: "http://[::1]"\n      port: 8080',
+            "http://[::1]:8080/graphql/",
+        ),
+        (
+            None,
+            'url: "https://irrd.example.net:8443/sub"',
+            "https://irrd.example.net:8443/sub/graphql/",
+        ),
+    ],
+)
+def test_main_uses_irrd_server_http_url_hostname(
+    tmp_path, monkeypatch, init_irrexplorer, irrexplorer_endpoint, irrd_http_yaml, expected
+):
+    irrd_cfg = tmp_path / "irrd.yaml"
+    irrd_cfg.write_text(
+        f"""irrd:
+  server:
+    http:
+      {irrd_http_yaml}
+""",
+        encoding="utf-8",
+    )
+
+    endpoint_line = f'  irrd_endpoint: "{irrexplorer_endpoint}"\n' if irrexplorer_endpoint else ""
+    cfg = tmp_path / "irrexplorer.yaml"
+    cfg.write_text(
+        f"""irrexplorer:
+  admin_database: irrd
+  admin_user: irrd
+  admin_password: irrd
+  database_url: "postgresql://irre:pw@irrd_postgres/irrexplorer"
+{endpoint_line}  import_data_cron: "*/15 * * * *"
+""",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(init_irrexplorer, "execute_sql_command", MagicMock(return_value=True))
+    env_file = tmp_path / ".env"
+    cron_file = tmp_path / "cron" / "import-data"
+
+    assert (
+        init_irrexplorer.main(
+            config_path=str(cfg),
+            env_path=str(env_file),
+            cron_file_path=str(cron_file),
+            irrd_config_path=str(irrd_cfg),
+        )
+        == 0
+    )
+
+    env_values = dotenv_values(env_file)
+    assert env_values["IRRD_ENDPOINT"] == expected
+
+
+def test_main_missing_irrd_endpoint_and_irrd_url_returns_1(tmp_path, init_irrexplorer):
+    irrd_cfg = tmp_path / "irrd.yaml"
+    irrd_cfg.write_text("irrd:\n  server:\n    http:\n      port: 8080\n", encoding="utf-8")
+
+    cfg = tmp_path / "irrexplorer.yaml"
+    cfg.write_text(
+        """irrexplorer:
+  admin_database: irrd
+  admin_user: irrd
+  admin_password: irrd
+  database_url: "postgresql://irre:pw@irrd_postgres/irrexplorer"
+  import_data_cron: "*/15 * * * *"
+""",
+        encoding="utf-8",
+    )
+
+    assert (
+        init_irrexplorer.main(
+            config_path=str(cfg),
+            env_path=str(tmp_path / ".env"),
+            cron_file_path=str(tmp_path / "cron" / "import-data"),
+            irrd_config_path=str(irrd_cfg),
+        )
+        == 1
     )

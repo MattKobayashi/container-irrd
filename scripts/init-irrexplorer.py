@@ -4,6 +4,7 @@
 import time
 import sys
 from pathlib import Path
+from urllib.parse import urlparse, urlunparse
 import psycopg2
 import psycopg2.extensions
 import psycopg2.sql
@@ -61,10 +62,95 @@ def execute_sql_command(db_dsn, sql_cmd, max_retries=10, retry_interval=5):
     return False
 
 
+def get_irrd_http_config(irrd_config_path):
+    """Reads server.http.url and server.http.port from irrd.yaml if available."""
+    try:
+        with open(irrd_config_path, "r", encoding="utf-8") as yaml_conf:
+            irrd_conf = yaml.safe_load(yaml_conf)
+    except (FileNotFoundError, PermissionError, OSError):
+        return None, None
+
+    if not isinstance(irrd_conf, dict):
+        return None, None
+    irrd_section = irrd_conf.get("irrd")
+    if not isinstance(irrd_section, dict):
+        return None, None
+    server_section = irrd_section.get("server")
+    if not isinstance(server_section, dict):
+        return None, None
+    http_section = server_section.get("http")
+    if not isinstance(http_section, dict):
+        return None, None
+
+    url = http_section.get("url")
+    port = http_section.get("port")
+    return (url.strip() if isinstance(url, str) and url.strip() else None), port
+
+
+def _format_netloc(hostname, port=None, username=None, password=None):
+    host_part = f"[{hostname}]" if ":" in hostname else hostname
+    if port is not None:
+        host_part = f"{host_part}:{port}"
+    if username is not None:
+        auth = f"{username}:{password}@" if password is not None else f"{username}@"
+        return f"{auth}{host_part}"
+    return host_part
+
+
+def resolve_irrd_endpoint(conf, irrd_config_path):
+    """Resolves IRRD_ENDPOINT using the hostname from IRRd's server.http.url."""
+    irrd_endpoint = conf.get("irrd_endpoint")
+    if isinstance(irrd_endpoint, str):
+        irrd_endpoint = irrd_endpoint.strip() or None
+
+    irrd_url, irrd_port = get_irrd_http_config(irrd_config_path)
+    parsed_irrd = None
+    irrd_hostname = None
+    if irrd_url:
+        parsed_irrd = urlparse(irrd_url if "://" in irrd_url else f"http://{irrd_url}")
+        irrd_hostname = parsed_irrd.hostname
+
+    if irrd_endpoint:
+        if not irrd_hostname:
+            return irrd_endpoint
+        parsed_ep = urlparse(irrd_endpoint if "://" in irrd_endpoint else f"http://{irrd_endpoint}")
+        port = parsed_ep.port if parsed_ep.port is not None else parsed_irrd.port
+        new_netloc = _format_netloc(
+            irrd_hostname,
+            port=port,
+            username=parsed_ep.username,
+            password=parsed_ep.password,
+        )
+        return urlunparse(parsed_ep._replace(netloc=new_netloc))
+
+    if irrd_hostname:
+        scheme = parsed_irrd.scheme or "http"
+        port = parsed_irrd.port
+        if port is None and irrd_port is not None and scheme == "http":
+            try:
+                parsed_port = int(irrd_port)
+            except (TypeError, ValueError):
+                parsed_port = None
+            if parsed_port is not None and parsed_port != 80:
+                port = parsed_port
+        netloc = _format_netloc(
+            irrd_hostname,
+            port=port,
+            username=parsed_irrd.username,
+            password=parsed_irrd.password,
+        )
+        base_path = parsed_irrd.path.rstrip("/")
+        path = f"{base_path}/graphql/"
+        return urlunparse((scheme, netloc, path, "", "", ""))
+
+    raise KeyError("irrd_endpoint")
+
+
 def main(
     config_path="/opt/irrexplorer/irrexplorer.yaml",
     env_path="/opt/irrexplorer/.env",
     cron_file_path="/opt/irrexplorer/cron/import-data",
+    irrd_config_path="/opt/irrd/irrd.yaml",
 ):
     try:
         with open(config_path, "r", encoding="utf-8") as yaml_conf:
@@ -76,7 +162,7 @@ def main(
     try:
         conf = irrexplorer_conf["irrexplorer"]
         database_url = conf["database_url"]
-        irrd_endpoint = conf["irrd_endpoint"]
+        irrd_endpoint = resolve_irrd_endpoint(conf, irrd_config_path)
         import_data_cron = conf["import_data_cron"]
         dsn = psycopg2.extensions.parse_dsn(database_url)
         admin_dsn = {

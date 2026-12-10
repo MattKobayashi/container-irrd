@@ -17,7 +17,7 @@ Create appropriate configuration files and mount them into the container as show
 ### Required `irrexplorer.yaml` values
 
 - `irrexplorer.database_url`: `"postgresql://irrexplorer:irrexplorer@irrd_postgres/irrexplorer"`
-- `irrexplorer.irrd_endpoint`: `"https://irrd.example.net/graphql/"`
+- `irrexplorer.irrd_endpoint`: `"https://irrd.example.net/graphql/"` (optional when `irrd.server.http.url` is set in `irrd.yaml`; when `irrd.server.http.url` is configured, its hostname is used for `IRRD_ENDPOINT`)
 
 ## Running
 
