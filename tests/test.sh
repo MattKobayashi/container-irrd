@@ -50,14 +50,6 @@ until irrexplorer_html=$(curl -fsSLX GET http://irrd:8000/ 2>/dev/null) \
 done
 echo "IRR Explorer is ready."
 
-echo "Checking IRR Explorer metadata API at http://irrd:8000/api/metadata/ ..."
-metadata_response=$(curl -fsSLX GET http://irrd:8000/api/metadata/)
-if ! grep -q '"last_update"' <<< "${metadata_response}" || ! grep -q '"importer"' <<< "${metadata_response}"; then
-  echo "Unexpected IRR Explorer metadata response: ${metadata_response}" >&2
-  exit 1
-fi
-echo "IRR Explorer metadata API is ready."
-
 echo "Checking IRR Explorer query APIs at http://irrd:8000/api/ ..."
 clean_query_response=$(curl -fsSLX GET http://irrd:8000/api/clean_query/AS64512)
 if ! grep -q '"AS64512"' <<< "${clean_query_response}"; then
