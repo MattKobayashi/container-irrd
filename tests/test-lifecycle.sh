@@ -9,11 +9,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "Starting initial stack and running connection_test..."
-docker compose -f "${COMPOSE_FILE}" up \
-  --build \
-  --attach=connection_test \
-  --exit-code-from=connection_test
+echo "Building and starting the stack in the background..."
+docker compose -f "${COMPOSE_FILE}" up --detach --build
+
+echo "Waiting for the initial connection test to finish..."
+docker compose -f "${COMPOSE_FILE}" wait connection_test
 
 echo "Verifying s6 services, file permissions, and supercronic config inside irrd container..."
 docker compose -f "${COMPOSE_FILE}" exec -T irrd sh -eu -c '
