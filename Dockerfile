@@ -38,7 +38,7 @@ RUN apt-get update \
 
 # Node.js and NPM
 # renovate: datasource=github-releases packageName=nodejs/node
-ARG NODE_VERSION="v20.20.2" \
+ARG NODE_VERSION="v22.22.0" \
     NODE_PLATFORM=linux-x64
 RUN curl -O https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-${NODE_PLATFORM}.tar.gz \
     && curl -O https://nodejs.org/dist/${NODE_VERSION}/SHASUMS256.txt \
@@ -74,8 +74,8 @@ RUN apt-get update \
     curl
 
 # Node.js and NPM
-# renovate: datasource=github-releases packageName=nodejs/node
-ARG NODE_VERSION="v20.20.2" \
+# renovate: datasource=github-tags packageName=nodejs/node
+ARG NODE_VERSION="v22.22.0" \
     NODE_PLATFORM=linux-x64
 RUN curl -O https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-${NODE_PLATFORM}.tar.gz \
     && curl -O https://nodejs.org/dist/${NODE_VERSION}/SHASUMS256.txt \
@@ -95,7 +95,7 @@ RUN apt-get update \
     xz-utils
 
 # s6-overlay
-# renovate: datasource=github-releases packageName=just-containers/s6-overlay versioning=loose
+# renovate: datasource=github-tags packageName=just-containers/s6-overlay versioning=loose
 ARG S6_OVERLAY_VERSION="v3.2.3.2"
 WORKDIR /tmp
 ADD https://github.com/just-containers/s6-overlay/releases/download/${S6_OVERLAY_VERSION}/s6-overlay-noarch.tar.xz /tmp
@@ -119,7 +119,7 @@ RUN apt-get update \
     jq
 
 # Supercronic
-# renovate: datasource=github-releases packageName=aptible/supercronic
+# renovate: datasource=github-tags packageName=aptible/supercronic
 ARG SUPERCRONIC_VERSION="v0.2.52"
 ARG SUPERCRONIC="supercronic-linux-amd64"
 ARG SUPERCRONIC_URL=https://github.com/aptible/supercronic/releases/download/${SUPERCRONIC_VERSION}/${SUPERCRONIC}
