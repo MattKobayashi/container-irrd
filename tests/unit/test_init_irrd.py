@@ -3,7 +3,6 @@ from unittest.mock import MagicMock
 import psycopg2
 import psycopg2.sql
 import pytest
-
 from conftest import load_script_module
 
 
@@ -43,7 +42,12 @@ def test_execute_sql_command_retries_then_succeeds(monkeypatch, init_irrd):
     monkeypatch.setattr(init_irrd.psycopg2, "connect", connect_mock)
     monkeypatch.setattr(init_irrd.time, "sleep", sleep_mock)
 
-    assert init_irrd.execute_sql_command({"dbname": "irrd"}, "SELECT 1;", max_retries=4, retry_interval=2) is True
+    assert (
+        init_irrd.execute_sql_command(
+            {"dbname": "irrd"}, "SELECT 1;", max_retries=4, retry_interval=2
+        )
+        is True
+    )
     assert connect_mock.call_count == 3
     assert sleep_mock.call_count == 2
     sleep_mock.assert_called_with(2)
@@ -56,7 +60,12 @@ def test_execute_sql_command_exhausts_retries(monkeypatch, init_irrd):
     monkeypatch.setattr(init_irrd.psycopg2, "connect", connect_mock)
     monkeypatch.setattr(init_irrd.time, "sleep", sleep_mock)
 
-    assert init_irrd.execute_sql_command({"dbname": "irrd"}, "SELECT 1;", max_retries=3, retry_interval=1) is False
+    assert (
+        init_irrd.execute_sql_command(
+            {"dbname": "irrd"}, "SELECT 1;", max_retries=3, retry_interval=1
+        )
+        is False
+    )
     assert connect_mock.call_count == 3
     assert sleep_mock.call_count == 3
 
@@ -70,9 +79,14 @@ def test_execute_sql_command_ignores_duplicates(monkeypatch, init_irrd, exc_cls)
     mock_cursor = MagicMock()
     mock_cursor.execute.side_effect = exc_cls("already exists")
     mock_conn.cursor.return_value = mock_cursor
-    monkeypatch.setattr(init_irrd.psycopg2, "connect", MagicMock(return_value=mock_conn))
+    monkeypatch.setattr(
+        init_irrd.psycopg2, "connect", MagicMock(return_value=mock_conn)
+    )
 
-    assert init_irrd.execute_sql_command({"dbname": "irrd"}, "CREATE DATABASE irrd;") is True
+    assert (
+        init_irrd.execute_sql_command({"dbname": "irrd"}, "CREATE DATABASE irrd;")
+        is True
+    )
 
 
 def test_main_missing_config_returns_1(tmp_path, init_irrd):

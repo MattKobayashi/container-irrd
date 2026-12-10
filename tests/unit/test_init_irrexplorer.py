@@ -3,9 +3,8 @@ from unittest.mock import MagicMock
 import psycopg2
 import psycopg2.sql
 import pytest
-from dotenv import dotenv_values
-
 from conftest import load_script_module
+from dotenv import dotenv_values
 
 
 @pytest.fixture
@@ -43,7 +42,12 @@ def test_execute_sql_command_retries_then_succeeds(monkeypatch, init_irrexplorer
     monkeypatch.setattr(init_irrexplorer.psycopg2, "connect", connect_mock)
     monkeypatch.setattr(init_irrexplorer.time, "sleep", sleep_mock)
 
-    assert init_irrexplorer.execute_sql_command({"dbname": "irrexplorer"}, "SELECT 1;", max_retries=3, retry_interval=2) is True
+    assert (
+        init_irrexplorer.execute_sql_command(
+            {"dbname": "irrexplorer"}, "SELECT 1;", max_retries=3, retry_interval=2
+        )
+        is True
+    )
     assert connect_mock.call_count == 2
     sleep_mock.assert_called_once_with(2)
 
@@ -54,7 +58,12 @@ def test_execute_sql_command_exhausts_retries(monkeypatch, init_irrexplorer):
     monkeypatch.setattr(init_irrexplorer.psycopg2, "connect", connect_mock)
     monkeypatch.setattr(init_irrexplorer.time, "sleep", sleep_mock)
 
-    assert init_irrexplorer.execute_sql_command({"dbname": "irrexplorer"}, "SELECT 1;", max_retries=2, retry_interval=1) is False
+    assert (
+        init_irrexplorer.execute_sql_command(
+            {"dbname": "irrexplorer"}, "SELECT 1;", max_retries=2, retry_interval=1
+        )
+        is False
+    )
     assert connect_mock.call_count == 2
     assert sleep_mock.call_count == 2
 
@@ -68,9 +77,16 @@ def test_execute_sql_command_ignores_duplicates(monkeypatch, init_irrexplorer, e
     mock_cursor = MagicMock()
     mock_cursor.execute.side_effect = exc_cls("already exists")
     mock_conn.cursor.return_value = mock_cursor
-    monkeypatch.setattr(init_irrexplorer.psycopg2, "connect", MagicMock(return_value=mock_conn))
+    monkeypatch.setattr(
+        init_irrexplorer.psycopg2, "connect", MagicMock(return_value=mock_conn)
+    )
 
-    assert init_irrexplorer.execute_sql_command({"dbname": "irrexplorer"}, "CREATE DATABASE irrexplorer;") is True
+    assert (
+        init_irrexplorer.execute_sql_command(
+            {"dbname": "irrexplorer"}, "CREATE DATABASE irrexplorer;"
+        )
+        is True
+    )
 
 
 def test_main_missing_config_returns_1(tmp_path, init_irrexplorer):
@@ -128,7 +144,9 @@ def test_main_fails_when_sql_fails(tmp_path, monkeypatch, init_irrexplorer, resu
 """,
         encoding="utf-8",
     )
-    monkeypatch.setattr(init_irrexplorer, "execute_sql_command", MagicMock(side_effect=results))
+    monkeypatch.setattr(
+        init_irrexplorer, "execute_sql_command", MagicMock(side_effect=results)
+    )
     env_file = tmp_path / ".env"
     cron_file = tmp_path / "cron" / "import-data"
 
@@ -220,7 +238,9 @@ def test_main_writes_defaults_env_and_cron(tmp_path, monkeypatch, init_irrexplor
     )
 
 
-def test_main_writes_custom_overrides_including_bool_debug(tmp_path, monkeypatch, init_irrexplorer):
+def test_main_writes_custom_overrides_including_bool_debug(
+    tmp_path, monkeypatch, init_irrexplorer
+):
     cfg = tmp_path / "irrexplorer.yaml"
     cfg.write_text(
         """irrexplorer:
@@ -248,7 +268,9 @@ def test_main_writes_custom_overrides_including_bool_debug(tmp_path, monkeypatch
 """,
         encoding="utf-8",
     )
-    monkeypatch.setattr(init_irrexplorer, "execute_sql_command", MagicMock(return_value=True))
+    monkeypatch.setattr(
+        init_irrexplorer, "execute_sql_command", MagicMock(return_value=True)
+    )
     env_file = tmp_path / ".env"
     cron_file = tmp_path / "cron" / "import-data"
 
@@ -324,7 +346,12 @@ def test_main_writes_custom_overrides_including_bool_debug(tmp_path, monkeypatch
     ],
 )
 def test_main_uses_irrd_server_http_url_hostname(
-    tmp_path, monkeypatch, init_irrexplorer, irrexplorer_endpoint, irrd_http_yaml, expected
+    tmp_path,
+    monkeypatch,
+    init_irrexplorer,
+    irrexplorer_endpoint,
+    irrd_http_yaml,
+    expected,
 ):
     irrd_cfg = tmp_path / "irrd.yaml"
     irrd_cfg.write_text(
@@ -336,7 +363,9 @@ def test_main_uses_irrd_server_http_url_hostname(
         encoding="utf-8",
     )
 
-    endpoint_line = f'  irrd_endpoint: "{irrexplorer_endpoint}"\n' if irrexplorer_endpoint else ""
+    endpoint_line = (
+        f'  irrd_endpoint: "{irrexplorer_endpoint}"\n' if irrexplorer_endpoint else ""
+    )
     cfg = tmp_path / "irrexplorer.yaml"
     cfg.write_text(
         f"""irrexplorer:
@@ -348,7 +377,9 @@ def test_main_uses_irrd_server_http_url_hostname(
 """,
         encoding="utf-8",
     )
-    monkeypatch.setattr(init_irrexplorer, "execute_sql_command", MagicMock(return_value=True))
+    monkeypatch.setattr(
+        init_irrexplorer, "execute_sql_command", MagicMock(return_value=True)
+    )
     env_file = tmp_path / ".env"
     cron_file = tmp_path / "cron" / "import-data"
 
@@ -368,7 +399,9 @@ def test_main_uses_irrd_server_http_url_hostname(
 
 def test_main_missing_irrd_endpoint_and_irrd_url_returns_1(tmp_path, init_irrexplorer):
     irrd_cfg = tmp_path / "irrd.yaml"
-    irrd_cfg.write_text("irrd:\n  server:\n    http:\n      port: 8080\n", encoding="utf-8")
+    irrd_cfg.write_text(
+        "irrd:\n  server:\n    http:\n      port: 8080\n", encoding="utf-8"
+    )
 
     cfg = tmp_path / "irrexplorer.yaml"
     cfg.write_text(
