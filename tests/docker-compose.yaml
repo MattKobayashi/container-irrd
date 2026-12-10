@@ -70,6 +70,7 @@ services:
     networks:
       - irrd
     restart: unless-stopped
+    shm_size: 1gb
     volumes:
       - type: volume
         source: irrd_postgres
