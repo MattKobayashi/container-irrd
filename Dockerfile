@@ -157,6 +157,7 @@ COPY --from=s6overlay /init /
 COPY --from=s6overlay /command/ /command/
 COPY --from=s6overlay /package/ /package/
 COPY --from=s6overlay /etc/s6-overlay/ /etc/s6-overlay/
+COPY --chmod=0755 ./scripts/sighup-handler.sh /etc/s6-overlay/scripts/sighup-handler.sh
 
 # Supercronic
 COPY --from=supercronic /usr/local/bin/supercronic /usr/local/bin/supercronic

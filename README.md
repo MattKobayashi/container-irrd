@@ -36,6 +36,16 @@ docker run \
   ghcr.io/mattkobayashi/irrd
 ```
 
+## Reloading configuration
+
+After changing `irrd.yaml`, reload IRRd without restarting the container:
+
+```shell
+docker kill --signal=SIGHUP irrd
+```
+
+The signal is forwarded to IRRd only, and the normal s6 supervision tree rescan still runs.
+
 ## Explanatory notes
 
 - Review the prerequisites for irrd [here](https://irrd.readthedocs.io/en/stable/admins/deployment/#requirements).
