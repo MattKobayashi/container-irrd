@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/MattKobayashi/container-irrd/compare/v1.6.1...v1.7.0) (2026-12-11)
+
+
+### Features
+
+* **s6:** reload IRRd on SIGHUP ([#414](https://github.com/MattKobayashi/container-irrd/issues/414)) ([3e08b6b](https://github.com/MattKobayashi/container-irrd/commit/3e08b6bc684f50748a5e76e164174eaa49870ecd))
+
 ## [1.6.1](https://github.com/MattKobayashi/container-irrd/compare/v1.6.0...v1.6.1) (2026-12-10)
 
 
