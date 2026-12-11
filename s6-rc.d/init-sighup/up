@@ -1,0 +1,2 @@
+#!/command/execlineb -P
+/usr/bin/install -D -m 0755 /etc/s6-overlay/scripts/sighup-handler.sh /run/service/.s6-svscan/SIGHUP
