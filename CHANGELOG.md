@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/MattKobayashi/container-irrd/compare/v1.7.0...v1.7.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** update dependency irrd to v4.5.6 ([#419](https://github.com/MattKobayashi/container-irrd/issues/419)) ([a4fcb38](https://github.com/MattKobayashi/container-irrd/commit/a4fcb387e2558ce87050b9ad589695d4b7c21b62))
+
 ## [1.7.0](https://github.com/MattKobayashi/container-irrd/compare/v1.6.1...v1.7.0) (2026-12-11)
 
 
