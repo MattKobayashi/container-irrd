@@ -314,7 +314,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "irrd", specifier = "==4.5.5" }]
+requires-dist = [{ name = "irrd", specifier = "==4.5.6" }]
 
 [[package]]
 name = "coredis"
@@ -582,7 +582,7 @@ sdist = { url = "https://files.pythonhosted.org/packages/64/a4/9c0d88d95666ff157
 
 [[package]]
 name = "irrd"
-version = "4.5.5"
+version = "4.5.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "alembic" },
@@ -631,9 +631,9 @@ dependencies = [
     { name = "wtforms-bootstrap5" },
     { name = "zxcvbn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5a/23/dd497151ff76e60a698ecf77272ca6216a0364211ebc5f22ffcf942409fd/irrd-4.5.5.tar.gz", hash = "sha256:abc5ff28051c2a971f8a1ffe2df75fdbfa06dae0988a6cefc428fdbd0c2d7f96", size = 1031286, upload-time = "2026-11-09T13:40:55.926Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/af/3d/72435371838d2219adc01418d4554fad320e0f85bc0a5ada6e6152f01288/irrd-4.5.6.tar.gz", hash = "sha256:bd05c7a35687fd8305322fffc7106c9e5243c0a385f70d5b416eb224601f9e8e", size = 1039665, upload-time = "2026-12-14T13:56:51.265Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6a/66/28324abd3e59a708f4c5f7d87dc050b76b40533a61d0fc37adde3eee2928/irrd-4.5.5-py3-none-any.whl", hash = "sha256:1792870dec4d0ae75fb985c45169b8cd425b263fb78ad6602af455c10e310d41", size = 1119757, upload-time = "2026-11-09T13:40:54.04Z" },
+    { url = "https://files.pythonhosted.org/packages/3d/ce/db2b38b68b39312365528ee75a7563c62c482715031420c357acf18a09a0/irrd-4.5.6-py3-none-any.whl", hash = "sha256:2f451684e030534bc877bb7a1b71f117c3789e1daa9f11634ca7c870eaf9578e", size = 1121557, upload-time = "2026-12-14T13:56:52.709Z" },
 ]
 
 [[package]]
