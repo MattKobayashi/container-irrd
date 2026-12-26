@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.2](https://github.com/MattKobayashi/container-irrd/compare/v1.7.1...v1.7.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** update dependency python-dotenv to v1.2.5 ([#432](https://github.com/MattKobayashi/container-irrd/issues/432)) ([e73233c](https://github.com/MattKobayashi/container-irrd/commit/e73233ce99103e6cb273bfba103fa190b4271f1d))
+
 ## [1.7.1](https://github.com/MattKobayashi/container-irrd/compare/v1.7.0...v1.7.1) (2026-12-14)
 
 
