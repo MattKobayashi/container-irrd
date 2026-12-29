@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.3](https://github.com/MattKobayashi/container-irrd/compare/v1.7.2...v1.7.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** update dependency poetry to v2.5.4 ([#435](https://github.com/MattKobayashi/container-irrd/issues/435)) ([e041df3](https://github.com/MattKobayashi/container-irrd/commit/e041df3641f32410610781035c1d153b6ea2fe20))
+
 ## [1.7.2](https://github.com/MattKobayashi/container-irrd/compare/v1.7.1...v1.7.2) (2026-12-27)
 
 
